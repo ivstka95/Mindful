@@ -31,6 +31,16 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".blocking.BlockOverlayActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:showWhenLocked="true"
+            android:taskAffinity=""
+            android:theme="@style/Theme.Mindful.Overlay"
+            android:turnScreenOn="true" />
+
         <service
             android:name=".accessibility.MindfulAccessibilityService"
             android:exported="true"
