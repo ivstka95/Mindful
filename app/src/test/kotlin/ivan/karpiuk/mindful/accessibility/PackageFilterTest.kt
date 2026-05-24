@@ -34,11 +34,6 @@ class PackageFilterTest {
     }
 
     @Test
-    fun `ignores unknown launcher by name pattern`() {
-        assertTrue(filter.shouldIgnore("com.example.some.OemLauncherApp"))
-    }
-
-    @Test
     fun `does not ignore regular apps`() {
         assertFalse(filter.shouldIgnore("com.instagram.android"))
         assertFalse(filter.shouldIgnore("com.tiktok.android"))
@@ -46,7 +41,13 @@ class PackageFilterTest {
     }
 
     @Test
-    fun `ignores apps containing launcher in name (acceptable false positive)`() {
-        assertTrue(filter.shouldIgnore("com.example.MyLauncherWidget"))
+    fun `does not ignore unlisted apps with launcher in the name`() {
+        // Substring matching on "launcher" was removed because it silently bypassed
+        // user-configured blocks for any *launcher* package (e.g. com.somegame.gamelauncher).
+        // Unlisted OEM launchers will be processed by BlockingStateMachine; since users
+        // never set limits on their home screen, the cost is one extra repository read.
+        assertFalse(filter.shouldIgnore("com.example.some.OemLauncherApp"))
+        assertFalse(filter.shouldIgnore("com.example.MyLauncherWidget"))
+        assertFalse(filter.shouldIgnore("com.somegame.gamelauncher"))
     }
 }

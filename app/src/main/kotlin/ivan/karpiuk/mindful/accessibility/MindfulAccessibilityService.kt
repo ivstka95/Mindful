@@ -26,12 +26,18 @@ class MindfulAccessibilityService : AccessibilityService() {
 
     @Inject lateinit var consumeUsage: ConsumeUsageUseCase
 
-    private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    // limitedParallelism(1) serializes every coroutine launched in this scope so that
+    // the dedup check, usage write, and state mutation below form an atomic sequence
+    // even when AccessibilityEvents arrive in rapid bursts.
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    private val serviceScope =
+        CoroutineScope(
+            SupervisorJob() + Dispatchers.Default.limitedParallelism(1),
+        )
     private lateinit var packageFilter: PackageFilter
 
-    @Volatile private var foregroundPackage: String? = null
-
-    @Volatile private var foregroundSince: Instant? = null
+    private var foregroundPackage: String? = null
+    private var foregroundSince: Instant? = null
 
     override fun onServiceConnected() {
         super.onServiceConnected()
@@ -41,11 +47,16 @@ class MindfulAccessibilityService : AccessibilityService() {
 
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
         if (!::packageFilter.isInitialized) return
-        val packageName = event.packageName?.toString()
-        if (!shouldProcess(event.eventType, packageName, foregroundPackage)) return
-        if (packageFilter.shouldIgnore(packageName!!)) return
+        if (event.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
+        val packageName = event.packageName?.toString() ?: return
+        if (packageFilter.shouldIgnore(packageName)) return
 
         serviceScope.launch {
+            // Authoritative dedup inside the serialized scope so that two rapid events
+            // with the same packageName cannot both pass the check before either has
+            // written back.
+            if (packageName == foregroundPackage) return@launch
+
             val now = Clock.System.now()
 
             val previous = foregroundPackage
@@ -76,8 +87,13 @@ class MindfulAccessibilityService : AccessibilityService() {
     }
 
     override fun onInterrupt() {
-        foregroundPackage = null
-        foregroundSince = null
+        // Route the reset through serviceScope so it serializes with any in-flight
+        // event processing; otherwise a coroutine past its suspension point would
+        // overwrite the null with stale package/since values.
+        serviceScope.launch {
+            foregroundPackage = null
+            foregroundSince = null
+        }
         Timber.d("MindfulAccessibilityService interrupted")
     }
 

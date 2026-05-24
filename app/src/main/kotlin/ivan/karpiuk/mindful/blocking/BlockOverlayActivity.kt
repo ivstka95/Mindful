@@ -1,5 +1,6 @@
 package ivan.karpiuk.mindful.blocking
 
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -13,6 +14,7 @@ import androidx.compose.runtime.setValue
 import dagger.hilt.android.AndroidEntryPoint
 import ivan.karpiuk.mindful.domain.model.BlockReason
 import ivan.karpiuk.mindful.theme.MindfulTheme
+import timber.log.Timber
 import kotlin.time.Duration.Companion.milliseconds
 
 @AndroidEntryPoint
@@ -52,6 +54,7 @@ class BlockOverlayActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         updateFromIntent(intent)
+        if (isFinishing) return
         setContent {
             MindfulTheme {
                 BlockOverlayScreen(
@@ -83,12 +86,20 @@ class BlockOverlayActivity : ComponentActivity() {
     }
 
     private fun navigateToLauncher() {
-        startActivity(
-            Intent(Intent.ACTION_MAIN).apply {
-                addCategory(Intent.CATEGORY_HOME)
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK
-            },
-        )
+        try {
+            startActivity(
+                Intent(Intent.ACTION_MAIN).apply {
+                    addCategory(Intent.CATEGORY_HOME)
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                },
+            )
+        } catch (e: ActivityNotFoundException) {
+            // Kiosk images and stripped OEM builds may have no resolvable home activity.
+            // Swallow so the caller can still finish() and dismiss the overlay.
+            Timber.e(e, "No home activity to navigate to")
+        } catch (e: SecurityException) {
+            Timber.e(e, "Not allowed to start home activity")
+        }
     }
 
     private fun PackageManager.getAppName(packageName: String): String =

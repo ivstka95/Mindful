@@ -22,7 +22,6 @@ class PackageFilter(
     fun shouldIgnore(packageName: String): Boolean {
         if (packageName == ownPackageName) return true
         if (packageName in ignoredPackages) return true
-        if (packageName.contains("launcher", ignoreCase = true)) return true
         return false
     }
 }
