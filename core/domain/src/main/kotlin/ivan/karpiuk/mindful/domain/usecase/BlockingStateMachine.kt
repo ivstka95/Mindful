@@ -6,8 +6,8 @@ import ivan.karpiuk.mindful.domain.model.BlockingDecision
 class BlockingStateMachine(
     private val evaluateBlocking: EvaluateBlockingDecisionUseCase,
 ) {
-    // Callers must serialise access on a single-threaded dispatcher (e.g. Dispatchers.Main).
-    @Volatile private var currentForegroundApp: String? = null
+    // Access is serialized by the caller via Dispatchers.Default.limitedParallelism(1).
+    private var currentForegroundApp: String? = null
 
     suspend fun onAppForegrounded(packageName: String): BlockingCommand {
         currentForegroundApp = packageName

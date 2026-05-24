@@ -23,8 +23,10 @@ object DomainModule {
     @Provides
     fun provideClock(): Clock = Clock.System
 
+    // Evaluated lazily at each call site so runtime timezone changes (travel, DST,
+    // manual Settings change) are reflected without restarting the process.
     @Provides
-    fun provideTimeZone(): TimeZone = TimeZone.currentSystemDefault()
+    fun provideTimeZone(): () -> TimeZone = { TimeZone.currentSystemDefault() }
 
     @Provides
     fun provideEvaluateBlockingDecisionUseCase(
@@ -32,7 +34,7 @@ object DomainModule {
         usageRepository: UsageRepository,
         settingsRepository: SettingsRepository,
         clock: Clock,
-        timeZone: TimeZone,
+        timeZone: @JvmSuppressWildcards () -> TimeZone,
     ): EvaluateBlockingDecisionUseCase =
         EvaluateBlockingDecisionUseCase(
             limitsRepository = limitsRepository,
@@ -46,7 +48,7 @@ object DomainModule {
     fun provideConsumeUsageUseCase(
         usageRepository: UsageRepository,
         clock: Clock,
-        timeZone: TimeZone,
+        timeZone: @JvmSuppressWildcards () -> TimeZone,
     ): ConsumeUsageUseCase =
         ConsumeUsageUseCase(
             usageRepository = usageRepository,
@@ -59,7 +61,7 @@ object DomainModule {
         limitsRepository: LimitsRepository,
         usageRepository: UsageRepository,
         clock: Clock,
-        timeZone: TimeZone,
+        timeZone: @JvmSuppressWildcards () -> TimeZone,
     ): CalculateRemainingTimeUseCase =
         CalculateRemainingTimeUseCase(
             limitsRepository = limitsRepository,

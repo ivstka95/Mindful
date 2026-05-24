@@ -5,10 +5,10 @@ import android.content.ActivityNotFoundException
 import android.view.accessibility.AccessibilityEvent
 import dagger.hilt.android.AndroidEntryPoint
 import ivan.karpiuk.mindful.blocking.BlockOverlayActivity
+import ivan.karpiuk.mindful.blocking.OverlayController
 import ivan.karpiuk.mindful.domain.model.BlockingCommand
 import ivan.karpiuk.mindful.domain.usecase.BlockingStateMachine
 import ivan.karpiuk.mindful.domain.usecase.ConsumeUsageUseCase
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -18,13 +18,16 @@ import kotlinx.coroutines.withContext
 import timber.log.Timber
 import javax.inject.Inject
 import kotlin.time.Clock
-import kotlin.time.Instant
 
 @AndroidEntryPoint
 class MindfulAccessibilityService : AccessibilityService() {
     @Inject lateinit var blockingStateMachine: BlockingStateMachine
 
     @Inject lateinit var consumeUsage: ConsumeUsageUseCase
+
+    @Inject lateinit var clock: Clock
+
+    @Inject lateinit var overlayController: OverlayController
 
     // limitedParallelism(1) serializes every coroutine launched in this scope so that
     // the dedup check, usage write, and state mutation below form an atomic sequence
@@ -35,51 +38,23 @@ class MindfulAccessibilityService : AccessibilityService() {
             SupervisorJob() + Dispatchers.Default.limitedParallelism(1),
         )
     private lateinit var packageFilter: PackageFilter
-
-    private var foregroundPackage: String? = null
-    private var foregroundSince: Instant? = null
+    private lateinit var processor: ServiceEventProcessor
 
     override fun onServiceConnected() {
         super.onServiceConnected()
         packageFilter = PackageFilter(applicationContext.packageName)
+        processor = ServiceEventProcessor(blockingStateMachine, consumeUsage, clock, overlayController)
         Timber.d("MindfulAccessibilityService connected")
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
-        if (!::packageFilter.isInitialized) return
+        if (!::processor.isInitialized) return
         if (event.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
         val packageName = event.packageName?.toString() ?: return
         if (packageFilter.shouldIgnore(packageName)) return
 
         serviceScope.launch {
-            // Authoritative dedup inside the serialized scope so that two rapid events
-            // with the same packageName cannot both pass the check before either has
-            // written back.
-            if (packageName == foregroundPackage) return@launch
-
-            val now = Clock.System.now()
-
-            val previous = foregroundPackage
-            val elapsed = calculateElapsed(foregroundSince, now)
-            if (previous != null && elapsed != null) {
-                try {
-                    consumeUsage(previous, elapsed)
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (
-                    @Suppress("TooGenericExceptionCaught") e: Exception,
-                ) {
-                    // A single failed Room/DataStore write must not stop the service from
-                    // processing the next event.
-                    Timber.e(e, "Failed to record usage for %s", previous)
-                }
-            }
-
-            foregroundPackage = packageName
-            foregroundSince = now
-
-            val command = blockingStateMachine.onAppForegrounded(packageName)
-
+            val command = processor.processEvent(packageName) ?: return@launch
             withContext(Dispatchers.Main) {
                 handleCommand(command)
             }
@@ -87,12 +62,8 @@ class MindfulAccessibilityService : AccessibilityService() {
     }
 
     override fun onInterrupt() {
-        // Route the reset through serviceScope so it serializes with any in-flight
-        // event processing; otherwise a coroutine past its suspension point would
-        // overwrite the null with stale package/since values.
         serviceScope.launch {
-            foregroundPackage = null
-            foregroundSince = null
+            processor.reset()
         }
         Timber.d("MindfulAccessibilityService interrupted")
     }

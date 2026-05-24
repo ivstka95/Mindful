@@ -4,6 +4,7 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -11,10 +12,15 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import dagger.hilt.android.AndroidEntryPoint
 import ivan.karpiuk.mindful.domain.model.BlockReason
 import ivan.karpiuk.mindful.theme.MindfulTheme
+import kotlinx.coroutines.launch
 import timber.log.Timber
+import javax.inject.Inject
 import kotlin.time.Duration.Companion.milliseconds
 
 @AndroidEntryPoint
@@ -47,14 +53,26 @@ class BlockOverlayActivity : ComponentActivity() {
             }
     }
 
+    @Inject lateinit var overlayController: OverlayController
+
     private var blockedAppName by mutableStateOf("")
     private var blockReason: BlockReason by mutableStateOf(BlockReason.StrictModeActive)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Manifest attrs are deprecated on API 27+; runtime calls are required.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+            setShowWhenLocked(true)
+            setTurnScreenOn(true)
+        }
         enableEdgeToEdge()
         updateFromIntent(intent)
         if (isFinishing) return
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                overlayController.dismiss.collect { finish() }
+            }
+        }
         setContent {
             MindfulTheme {
                 BlockOverlayScreen(

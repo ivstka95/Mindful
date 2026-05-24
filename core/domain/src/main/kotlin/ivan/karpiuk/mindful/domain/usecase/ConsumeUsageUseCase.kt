@@ -9,14 +9,14 @@ import kotlin.time.Duration
 class ConsumeUsageUseCase(
     private val usageRepository: UsageRepository,
     private val clock: Clock,
-    private val timeZone: TimeZone = TimeZone.currentSystemDefault(),
+    private val timeZone: () -> TimeZone = { TimeZone.currentSystemDefault() },
 ) {
     suspend operator fun invoke(
         packageName: String,
         elapsed: Duration,
     ) {
         require(elapsed.isPositive()) { "elapsed must be positive" }
-        val dayKey = DayKey.today(clock, timeZone)
+        val dayKey = DayKey.today(clock, timeZone())
         usageRepository.recordUsage(packageName, dayKey, elapsed)
     }
 }
