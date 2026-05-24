@@ -39,7 +39,8 @@
             android:showWhenLocked="true"
             android:taskAffinity=""
             android:theme="@style/Theme.Mindful.Overlay"
-            android:turnScreenOn="true" />
+            android:turnScreenOn="true"
+            tools:ignore="Instantiatable" />
 
         <service
             android:name=".accessibility.MindfulAccessibilityService"

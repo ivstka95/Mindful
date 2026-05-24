@@ -1,6 +1,7 @@
 package ivan.karpiuk.mindful.accessibility
 
 import android.accessibilityservice.AccessibilityService
+import android.content.ActivityNotFoundException
 import android.view.accessibility.AccessibilityEvent
 import dagger.hilt.android.AndroidEntryPoint
 import ivan.karpiuk.mindful.blocking.BlockOverlayActivity
