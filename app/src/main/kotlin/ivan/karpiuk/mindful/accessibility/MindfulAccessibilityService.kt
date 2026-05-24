@@ -51,7 +51,17 @@ class MindfulAccessibilityService : AccessibilityService() {
         if (!::processor.isInitialized) return
         if (event.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
         val packageName = event.packageName?.toString() ?: return
-        if (packageFilter.shouldIgnore(packageName)) return
+        if (packageFilter.shouldIgnore(packageName)) {
+            // Launcher events clear stale tracking so the next blocked-app event
+            // is not suppressed by the dedup check (two-tap bypass fix).
+            // SystemUI/android events are intentionally excluded — resetting on
+            // transient system overlays would re-trigger the overlay when the
+            // blocked app regains focus after e.g. a notification shade swipe.
+            if (packageFilter.isLauncher(packageName)) {
+                serviceScope.launch { processor.reset() }
+            }
+            return
+        }
 
         serviceScope.launch {
             val command = processor.processEvent(packageName) ?: return@launch

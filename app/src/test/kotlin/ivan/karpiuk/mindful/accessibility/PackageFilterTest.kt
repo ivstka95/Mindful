@@ -50,4 +50,24 @@ class PackageFilterTest {
         assertFalse(filter.shouldIgnore("com.example.MyLauncherWidget"))
         assertFalse(filter.shouldIgnore("com.somegame.gamelauncher"))
     }
+
+    @Test
+    fun `isLauncher returns true for known OEM launchers`() {
+        assertTrue(filter.isLauncher("com.android.launcher3"))
+        assertTrue(filter.isLauncher("com.google.android.apps.nexuslauncher"))
+        assertTrue(filter.isLauncher("com.miui.home"))
+        assertTrue(filter.isLauncher("com.sec.android.app.launcher"))
+    }
+
+    @Test
+    fun `isLauncher returns false for systemui and android framework`() {
+        assertFalse(filter.isLauncher("com.android.systemui"))
+        assertFalse(filter.isLauncher("android"))
+    }
+
+    @Test
+    fun `isLauncher returns false for regular apps and own package`() {
+        assertFalse(filter.isLauncher("com.instagram.android"))
+        assertFalse(filter.isLauncher("ivan.karpiuk.mindful"))
+    }
 }

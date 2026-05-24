@@ -28,6 +28,11 @@ class ServiceEventProcessor(
         val previous = foregroundPackage
         val elapsed = calculateElapsed(foregroundSince, now)
 
+        // Write state BEFORE the first suspend so concurrent events inside the
+        // serialized scope see the updated package and return null immediately.
+        foregroundPackage = packageName
+        foregroundSince = now
+
         if (previous != null && elapsed != null) {
             try {
                 consumeUsage(previous, elapsed)
@@ -39,9 +44,6 @@ class ServiceEventProcessor(
                 Timber.e(e, "Failed to record usage for %s", previous)
             }
         }
-
-        foregroundPackage = packageName
-        foregroundSince = now
 
         if (previous != null) {
             // Dismiss any active overlay for the previous blocked app, then update state.
