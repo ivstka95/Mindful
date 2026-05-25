@@ -20,7 +20,13 @@ class MindfulApplication : Application() {
         if (BuildConfig.DEBUG) Timber.plant(Timber.DebugTree())
         if (BuildConfig.DEBUG) {
             applicationScope.launch {
-                debugDataSeeder.seed()
+                try {
+                    debugDataSeeder.seed()
+                } catch (
+                    @Suppress("TooGenericExceptionCaught") e: Exception,
+                ) {
+                    Timber.e(e, "DebugDataSeeder failed")
+                }
             }
         }
     }

@@ -73,6 +73,8 @@ class MindfulAccessibilityService : AccessibilityService() {
 
     override fun onInterrupt() {
         serviceScope.launch {
+            if (!::processor.isInitialized) return@launch
+            overlayController.requestDismiss()
             processor.reset()
         }
         Timber.d("MindfulAccessibilityService interrupted")
@@ -98,6 +100,8 @@ class MindfulAccessibilityService : AccessibilityService() {
                     Timber.e(e, "BlockOverlayActivity not found")
                 } catch (e: SecurityException) {
                     Timber.e(e, "Not allowed to start BlockOverlayActivity")
+                } catch (e: android.view.WindowManager.BadTokenException) {
+                    Timber.e(e, "Bad window token starting BlockOverlayActivity")
                 }
             }
             BlockingCommand.DoNothing,

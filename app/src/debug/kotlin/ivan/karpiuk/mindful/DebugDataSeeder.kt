@@ -19,8 +19,12 @@ class DebugDataSeeder
         private val clock: Clock,
     ) {
         suspend fun seed() {
+            // Idempotent: skip if already seeded so manual developer changes survive restarts.
+            if (limitsRepository.getLimit("com.instagram.android") != null) {
+                Timber.d("Debug data already seeded, skipping")
+                return
+            }
             val today = DayKey.today(clock)
-            // Block Instagram immediately: 1-min limit, already used 2 min today
             limitsRepository.setLimit(AppLimit("com.instagram.android", 1.minutes))
             usageRepository.recordUsage("com.instagram.android", today, 2.minutes)
             settingsRepository.setStrictModeEnabled(true)

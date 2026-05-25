@@ -6,8 +6,10 @@ import ivan.karpiuk.mindful.domain.model.BlockingDecision
 class BlockingStateMachine(
     private val evaluateBlocking: EvaluateBlockingDecisionUseCase,
 ) {
-    // Access is serialized by the caller via Dispatchers.Default.limitedParallelism(1).
-    private var currentForegroundApp: String? = null
+    // Writes are serialized by the caller via Dispatchers.Default.limitedParallelism(1),
+    // but getCurrentForegroundApp() is a plain non-suspend function callable from any thread,
+    // so @Volatile is required for cross-thread visibility.
+    @Volatile private var currentForegroundApp: String? = null
 
     suspend fun onAppForegrounded(packageName: String): BlockingCommand {
         currentForegroundApp = packageName

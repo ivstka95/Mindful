@@ -29,6 +29,7 @@ object DomainModule {
     fun provideTimeZone(): () -> TimeZone = { TimeZone.currentSystemDefault() }
 
     @Provides
+    @Singleton
     fun provideEvaluateBlockingDecisionUseCase(
         limitsRepository: LimitsRepository,
         usageRepository: UsageRepository,
@@ -45,6 +46,7 @@ object DomainModule {
         )
 
     @Provides
+    @Singleton
     fun provideConsumeUsageUseCase(
         usageRepository: UsageRepository,
         clock: Clock,
@@ -57,6 +59,7 @@ object DomainModule {
         )
 
     @Provides
+    @Singleton
     fun provideCalculateRemainingTimeUseCase(
         limitsRepository: LimitsRepository,
         usageRepository: UsageRepository,
@@ -71,6 +74,7 @@ object DomainModule {
         )
 
     @Provides
+    @Singleton
     fun provideValidateLimitUseCase(
         limitsRepository: LimitsRepository,
         settingsRepository: SettingsRepository,
@@ -81,6 +85,7 @@ object DomainModule {
         )
 
     @Provides
+    @Singleton
     fun provideResetDailyUsageUseCase(usageRepository: UsageRepository): ResetDailyUsageUseCase =
         ResetDailyUsageUseCase(
             usageRepository = usageRepository,
