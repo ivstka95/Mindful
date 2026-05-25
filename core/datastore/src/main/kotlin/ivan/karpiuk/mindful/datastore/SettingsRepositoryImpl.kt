@@ -3,6 +3,7 @@ package ivan.karpiuk.mindful.datastore
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
 import ivan.karpiuk.mindful.domain.repository.SettingsRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -17,6 +18,10 @@ class SettingsRepositoryImpl
         override suspend fun isPremium(): Boolean = dataStore.data.map { it[IS_PREMIUM_KEY] ?: false }.first()
 
         override suspend fun isStrictModeEnabled(): Boolean = dataStore.data.map { it[STRICT_MODE_KEY] ?: false }.first()
+
+        override suspend fun setStrictModeEnabled(enabled: Boolean) {
+            dataStore.edit { it[STRICT_MODE_KEY] = enabled }
+        }
 
         override fun observeStrictMode(): Flow<Boolean> = dataStore.data.map { it[STRICT_MODE_KEY] ?: false }
 
