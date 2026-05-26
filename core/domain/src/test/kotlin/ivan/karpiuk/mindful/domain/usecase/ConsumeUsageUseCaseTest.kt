@@ -24,7 +24,7 @@ class ConsumeUsageUseCaseTest {
         tz = TimeZone.UTC
         today = DayKey.today(clock, tz)
         usage = FakeUsageRepository()
-        useCase = ConsumeUsageUseCase(usage, clock, tz)
+        useCase = ConsumeUsageUseCase(usage, clock, { tz })
     }
 
     @Test

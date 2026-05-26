@@ -29,7 +29,7 @@ class CalculateRemainingTimeUseCaseTest {
         today = DayKey.today(clock, tz)
         limits = FakeLimitsRepository()
         usage = FakeUsageRepository()
-        useCase = CalculateRemainingTimeUseCase(limits, usage, clock, tz)
+        useCase = CalculateRemainingTimeUseCase(limits, usage, clock, { tz })
     }
 
     @Test

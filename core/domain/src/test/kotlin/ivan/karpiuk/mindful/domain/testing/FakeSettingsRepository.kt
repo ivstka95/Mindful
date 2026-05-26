@@ -22,6 +22,10 @@ class FakeSettingsRepository : SettingsRepository {
 
     override suspend fun isStrictModeEnabled(): Boolean = strictModeState.value
 
+    override suspend fun setStrictModeEnabled(enabled: Boolean) {
+        strictModeState.value = enabled
+    }
+
     override fun observeStrictMode(): Flow<Boolean> = strictModeState.asStateFlow()
 
     override fun getFreeTierMaxApps(): Int = freeTierMaxApps

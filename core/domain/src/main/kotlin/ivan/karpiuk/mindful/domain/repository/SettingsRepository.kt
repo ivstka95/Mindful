@@ -7,6 +7,8 @@ interface SettingsRepository {
 
     suspend fun isStrictModeEnabled(): Boolean
 
+    suspend fun setStrictModeEnabled(enabled: Boolean)
+
     fun observeStrictMode(): Flow<Boolean>
 
     fun getFreeTierMaxApps(): Int

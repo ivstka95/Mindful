@@ -11,13 +11,13 @@ jobs:
   update:
     name: keep all open PRs current with main
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      pull-requests: write
     steps:
       - name: Update non-Dependabot PRs via update-branch API
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Must use a PAT (not GITHUB_TOKEN) so the resulting branch push
+          # triggers the check workflow on the updated PR branch.
+          # GITHUB_TOKEN pushes are intentionally ignored by GitHub Actions.
+          GH_TOKEN: ${{ secrets.KEEP_PRS_CURRENT_PAT }}
         run: |
           set -euo pipefail
           gh pr list --repo "$GITHUB_REPOSITORY" \

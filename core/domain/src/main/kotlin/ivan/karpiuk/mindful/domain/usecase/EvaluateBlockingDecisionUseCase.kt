@@ -14,7 +14,7 @@ class EvaluateBlockingDecisionUseCase(
     private val usageRepository: UsageRepository,
     private val settingsRepository: SettingsRepository,
     private val clock: Clock,
-    private val timeZone: TimeZone = TimeZone.currentSystemDefault(),
+    private val timeZone: () -> TimeZone = { TimeZone.currentSystemDefault() },
 ) {
     suspend operator fun invoke(packageName: String): BlockingDecision {
         val limit = limitsRepository.getLimit(packageName) ?: return BlockingDecision.Allow
@@ -23,7 +23,7 @@ class EvaluateBlockingDecisionUseCase(
             return BlockingDecision.Block(BlockReason.StrictModeActive)
         }
 
-        val dayKey = DayKey.today(clock, timeZone)
+        val dayKey = DayKey.today(clock, timeZone())
         val todayUsage = usageRepository.getTodayUsage(packageName, dayKey)
         if (todayUsage >= limit.dailyLimit) {
             return BlockingDecision.Block(

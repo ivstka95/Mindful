@@ -20,7 +20,7 @@ class EvaluateBlockingDecisionUseCaseAllowTest {
     private val limits = FakeLimitsRepository()
     private val usage = FakeUsageRepository()
     private val settings = FakeSettingsRepository()
-    private val useCase = EvaluateBlockingDecisionUseCase(limits, usage, settings, clock, tz)
+    private val useCase = EvaluateBlockingDecisionUseCase(limits, usage, settings, clock, { tz })
 
     @Test
     fun `returns Allow when package has no limit`() =

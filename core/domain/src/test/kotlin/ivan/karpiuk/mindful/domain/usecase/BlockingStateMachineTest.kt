@@ -34,7 +34,7 @@ class BlockingStateMachineTest {
         limits = FakeLimitsRepository()
         usage = FakeUsageRepository()
         settings = FakeSettingsRepository()
-        evaluateBlocking = EvaluateBlockingDecisionUseCase(limits, usage, settings, clock, tz)
+        evaluateBlocking = EvaluateBlockingDecisionUseCase(limits, usage, settings, clock, { tz })
         stateMachine = BlockingStateMachine(evaluateBlocking)
     }
 

@@ -11,11 +11,11 @@ class CalculateRemainingTimeUseCase(
     private val limitsRepository: LimitsRepository,
     private val usageRepository: UsageRepository,
     private val clock: Clock,
-    private val timeZone: TimeZone = TimeZone.currentSystemDefault(),
+    private val timeZone: () -> TimeZone = { TimeZone.currentSystemDefault() },
 ) {
     suspend operator fun invoke(packageName: String): Duration? {
         val limit = limitsRepository.getLimit(packageName) ?: return null
-        val dayKey = DayKey.today(clock, timeZone)
+        val dayKey = DayKey.today(clock, timeZone())
         val todayUsage = usageRepository.getTodayUsage(packageName, dayKey)
         return maxOf(Duration.ZERO, limit.dailyLimit - todayUsage)
     }
