@@ -9,6 +9,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -20,7 +24,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 
 @Composable
@@ -35,7 +38,7 @@ fun LimitsListScreen(
         modifier = modifier,
         floatingActionButton = {
             FloatingActionButton(onClick = onAddApp) {
-                Icon(painterResource(R.drawable.ic_add), contentDescription = "Add app")
+                Icon(Icons.Default.Add, contentDescription = "Add app")
             }
         },
     ) { innerPadding ->
@@ -109,10 +112,10 @@ private fun AppLimitItem(
                 modifier = Modifier.weight(1f),
             )
             IconButton(onClick = onEdit) {
-                Icon(painterResource(R.drawable.ic_edit), contentDescription = "Edit limit")
+                Icon(Icons.Default.Edit, contentDescription = "Edit limit")
             }
             IconButton(onClick = onDelete) {
-                Icon(painterResource(R.drawable.ic_delete), contentDescription = "Delete limit")
+                Icon(Icons.Default.Delete, contentDescription = "Delete limit")
             }
         }
         LinearProgressIndicator(
