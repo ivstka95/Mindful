@@ -4,8 +4,10 @@ import android.provider.Settings
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.cash.turbine.test
+import io.mockk.coJustRun
 import io.mockk.every
 import io.mockk.mockk
+import ivan.karpiuk.mindful.domain.repository.SettingsRepository
 import ivan.karpiuk.mindful.testing.MainDispatcherRule
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -19,6 +21,10 @@ class OnboardingViewModelTest {
     val mainDispatcherRule = MainDispatcherRule()
 
     private val permissionChecker = mockk<PermissionChecker>()
+    private val settingsRepository =
+        mockk<SettingsRepository>(relaxed = true).also {
+            coJustRun { it.setOnboardingCompleted() }
+        }
 
     private fun viewModel(step: OnboardingStep = OnboardingStep.Welcome): OnboardingViewModel {
         val savedStateHandle =
@@ -26,7 +32,7 @@ class OnboardingViewModelTest {
                 every { it.get<String>("step") } returns
                     if (step == OnboardingStep.Welcome) null else step::class.simpleName
             }
-        return OnboardingViewModel(permissionChecker, savedStateHandle)
+        return OnboardingViewModel(permissionChecker, settingsRepository, savedStateHandle)
     }
 
     @Test

@@ -6,6 +6,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import ivan.karpiuk.mindful.domain.repository.SettingsRepository
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -23,6 +24,7 @@ class OnboardingViewModel
     @Inject
     constructor(
         private val permissionChecker: PermissionChecker,
+        private val settingsRepository: SettingsRepository,
         private val savedStateHandle: SavedStateHandle,
     ) : ViewModel() {
         private val _uiState =
@@ -85,7 +87,10 @@ class OnboardingViewModel
                 }
                 OnboardingStep.AccessibilityEnableWaiting -> {
                     if (permissionChecker.isAccessibilityServiceEnabled()) {
-                        updateStep(OnboardingStep.Complete)
+                        viewModelScope.launch {
+                            settingsRepository.setOnboardingCompleted()
+                            updateStep(OnboardingStep.Complete)
+                        }
                     }
                 }
                 else -> Unit
@@ -93,13 +98,14 @@ class OnboardingViewModel
         }
 
         private fun advancePastUsage() {
-            val next =
-                if (permissionChecker.isAccessibilityServiceEnabled()) {
-                    OnboardingStep.Complete
-                } else {
-                    OnboardingStep.AccessibilityDisclosure
+            if (permissionChecker.isAccessibilityServiceEnabled()) {
+                viewModelScope.launch {
+                    settingsRepository.setOnboardingCompleted()
+                    updateStep(OnboardingStep.Complete)
                 }
-            updateStep(next)
+            } else {
+                updateStep(OnboardingStep.AccessibilityDisclosure)
+            }
         }
 
         private fun updateStep(step: OnboardingStep) {
