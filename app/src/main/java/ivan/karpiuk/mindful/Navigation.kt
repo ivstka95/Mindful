@@ -8,6 +8,12 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import ivan.karpiuk.mindful.applimits.AppPickerNavKey
+import ivan.karpiuk.mindful.applimits.AppPickerRoute
+import ivan.karpiuk.mindful.applimits.LimitsListNavKey
+import ivan.karpiuk.mindful.applimits.LimitsListRoute
+import ivan.karpiuk.mindful.applimits.SetLimitNavKey
+import ivan.karpiuk.mindful.applimits.SetLimitRoute
 import ivan.karpiuk.mindful.onboarding.ui.OnboardingRoute
 
 @Composable
@@ -18,7 +24,7 @@ fun MainNavigation(
     val initialKey: NavKey =
         when (startDestination) {
             StartDestination.Onboarding -> OnboardingNavKey
-            StartDestination.Limits -> OnboardingNavKey // placeholder until Task 11
+            StartDestination.Limits -> LimitsListNavKey
         }
     val backStack = rememberNavBackStack(initialKey)
 
@@ -39,8 +45,37 @@ fun MainNavigation(
                     OnboardingRoute(
                         onOnboardingComplete = {
                             backStack.clear()
-                            backStack.add(OnboardingNavKey) // replaced in Task 11
+                            backStack.add(LimitsListNavKey)
                         },
+                    )
+                }
+
+                entry<LimitsListNavKey> {
+                    LimitsListRoute(
+                        onAddApp = { backStack.add(AppPickerNavKey) },
+                        onEditLimit = { packageName -> backStack.add(SetLimitNavKey(packageName)) },
+                    )
+                }
+
+                entry<AppPickerNavKey> {
+                    AppPickerRoute(
+                        onAppSelected = { packageName ->
+                            backStack.removeLastOrNull()
+                            backStack.add(SetLimitNavKey(packageName))
+                        },
+                        onBackClick = { backStack.removeLastOrNull() },
+                    )
+                }
+
+                entry<SetLimitNavKey> { key ->
+                    SetLimitRoute(
+                        packageName = key.packageName,
+                        onSaved = {
+                            while (backStack.lastOrNull() !is LimitsListNavKey) {
+                                backStack.removeLastOrNull() ?: break
+                            }
+                        },
+                        onBackClick = { backStack.removeLastOrNull() },
                     )
                 }
             },

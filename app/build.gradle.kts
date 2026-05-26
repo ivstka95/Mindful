@@ -31,6 +31,7 @@ dependencies {
     implementation(projects.core.database)
     implementation(projects.core.datastore)
     implementation(projects.feature.onboarding)
+    implementation(projects.feature.applimits)
 
     implementation(libs.timber)
     implementation(libs.kotlinx.datetime)
