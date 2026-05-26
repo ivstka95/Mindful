@@ -11,6 +11,8 @@ android {
 dependencies {
     implementation(projects.core.domain)
     implementation(projects.core.designsystem)
+    implementation(libs.kotlinx.datetime)
+    implementation(libs.androidx.compose.material.icons.core)
 
     testImplementation(projects.core.testing)
 }
