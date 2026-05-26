@@ -27,8 +27,15 @@ class SettingsRepositoryImpl
 
         override fun getFreeTierMaxApps(): Int = 3
 
+        override suspend fun hasCompletedOnboarding(): Boolean = dataStore.data.map { it[ONBOARDING_COMPLETED_KEY] ?: false }.first()
+
+        override suspend fun setOnboardingCompleted() {
+            dataStore.edit { it[ONBOARDING_COMPLETED_KEY] = true }
+        }
+
         companion object {
             val STRICT_MODE_KEY = booleanPreferencesKey("strict_mode")
             val IS_PREMIUM_KEY = booleanPreferencesKey("is_premium")
+            val ONBOARDING_COMPLETED_KEY = booleanPreferencesKey("onboarding_completed")
         }
     }

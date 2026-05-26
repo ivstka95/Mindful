@@ -29,4 +29,12 @@ class FakeSettingsRepository : SettingsRepository {
     override fun observeStrictMode(): Flow<Boolean> = strictModeState.asStateFlow()
 
     override fun getFreeTierMaxApps(): Int = freeTierMaxApps
+
+    var onboardingCompleted = false
+
+    override suspend fun hasCompletedOnboarding(): Boolean = onboardingCompleted
+
+    override suspend fun setOnboardingCompleted() {
+        onboardingCompleted = true
+    }
 }

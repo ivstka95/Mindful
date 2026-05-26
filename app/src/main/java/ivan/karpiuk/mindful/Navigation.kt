@@ -1,21 +1,32 @@
 package ivan.karpiuk.mindful
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import ivan.karpiuk.mindful.applimits.AppPickerNavKey
+import ivan.karpiuk.mindful.applimits.AppPickerRoute
+import ivan.karpiuk.mindful.applimits.LimitsListNavKey
+import ivan.karpiuk.mindful.applimits.LimitsListRoute
+import ivan.karpiuk.mindful.applimits.SetLimitNavKey
+import ivan.karpiuk.mindful.applimits.SetLimitRoute
 import ivan.karpiuk.mindful.onboarding.ui.OnboardingRoute
 
 @Composable
-fun MainNavigation(modifier: Modifier = Modifier) {
-    val backStack = rememberNavBackStack(OnboardingNavKey)
+fun MainNavigation(
+    startDestination: StartDestination,
+    modifier: Modifier = Modifier,
+) {
+    val initialKey: NavKey =
+        when (startDestination) {
+            StartDestination.Onboarding -> OnboardingNavKey
+            StartDestination.Limits -> LimitsListNavKey
+        }
+    val backStack = rememberNavBackStack(initialKey)
 
     NavDisplay(
         backStack = backStack,
@@ -34,17 +45,38 @@ fun MainNavigation(modifier: Modifier = Modifier) {
                     OnboardingRoute(
                         onOnboardingComplete = {
                             backStack.clear()
-                            backStack.add(DashboardNavKey)
+                            backStack.add(LimitsListNavKey)
                         },
                     )
                 }
-                entry<DashboardNavKey> {
-                    Box(Modifier.fillMaxSize()) {
-                        Text(
-                            text = "Dashboard — coming soon",
-                            modifier = Modifier.align(Alignment.Center),
-                        )
-                    }
+
+                entry<LimitsListNavKey> {
+                    LimitsListRoute(
+                        onAddApp = { backStack.add(AppPickerNavKey) },
+                        onEditLimit = { packageName -> backStack.add(SetLimitNavKey(packageName)) },
+                    )
+                }
+
+                entry<AppPickerNavKey> {
+                    AppPickerRoute(
+                        onAppSelected = { packageName ->
+                            backStack.removeLastOrNull()
+                            backStack.add(SetLimitNavKey(packageName))
+                        },
+                        onBackClick = { backStack.removeLastOrNull() },
+                    )
+                }
+
+                entry<SetLimitNavKey> { key ->
+                    SetLimitRoute(
+                        packageName = key.packageName,
+                        onSaved = {
+                            while (backStack.lastOrNull() !is LimitsListNavKey) {
+                                backStack.removeLastOrNull() ?: break
+                            }
+                        },
+                        onBackClick = { backStack.removeLastOrNull() },
+                    )
                 }
             },
     )

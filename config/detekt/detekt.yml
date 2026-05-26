@@ -26,14 +26,13 @@ style:
   ForbiddenImport:
     active: true
     imports:
-      - value: 'androidx.compose.material.**'
-        reason: 'Material 2 is forbidden. Use androidx.compose.material3.**.'
       - value: 'java.time.**'
         reason: 'java.time is forbidden by CLAUDE.md. Use kotlinx.datetime.'
       - value: 'java.util.Date'
         reason: 'Use kotlinx.datetime.Instant or LocalDateTime.'
       - value: 'java.text.SimpleDateFormat'
         reason: 'Use kotlinx.datetime formatting.'
+    forbiddenPatterns: 'androidx\.compose\.material\.(?!icons\.).*'
   MagicNumber:
     excludes:
       - '**/*Test.kt'

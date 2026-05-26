@@ -64,4 +64,17 @@ class FakeSettingsRepositoryTest {
         repo.freeTierMaxApps = 5
         assertEquals(5, repo.getFreeTierMaxApps())
     }
+
+    @Test
+    fun `hasCompletedOnboarding returns false by default`() =
+        runTest {
+            assertFalse(repo.hasCompletedOnboarding())
+        }
+
+    @Test
+    fun `setOnboardingCompleted makes hasCompletedOnboarding return true`() =
+        runTest {
+            repo.setOnboardingCompleted()
+            assertTrue(repo.hasCompletedOnboarding())
+        }
 }

@@ -12,4 +12,8 @@ interface SettingsRepository {
     fun observeStrictMode(): Flow<Boolean>
 
     fun getFreeTierMaxApps(): Int
+
+    suspend fun hasCompletedOnboarding(): Boolean
+
+    suspend fun setOnboardingCompleted()
 }
